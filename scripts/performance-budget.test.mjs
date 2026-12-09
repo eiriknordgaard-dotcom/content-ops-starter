@@ -56,7 +56,7 @@ test('a low score alone stays advisory rather than creating a vanity gate', () =
     assert.equal(result.passed, true); assert.equal(result.warnings.length, 3);
 });
 
-test('CI accepts only its two independently measured browser profiles, without mixing them', () => {
+test('CI accepts only independently measured browser profiles, without mixing them', () => {
     for (const baseline of Object.values(budget.ciBaselines)) {
         const reports = fixture();
         for (const report of reports) {
