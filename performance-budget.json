@@ -155,6 +155,44 @@
                     "score": 0.97
                 }
             }
+        },
+        "158": {
+            "environment": "GitHub Actions ubuntu-latest, system Chrome with its installed sandbox",
+            "sourceCommit": "ecd8873a4cfe5266ad600b27f634aa3d2d1edec5",
+            "measuredAt": "2026-12-09T17:37:17.555Z",
+            "workflowRunId": 48362114618,
+            "profile": {
+                "formFactor": "mobile",
+                "throttlingMethod": "simulate",
+                "cpuSlowdownMultiplier": 4,
+                "rttMs": 150,
+                "throughputKbps": 1638.4,
+                "viewportWidth": 412,
+                "viewportHeight": 823,
+                "deviceScaleFactor": 1.75,
+                "lighthouseVersion": "12.6.1",
+                "chromeMajor": 158
+            },
+            "pages": {
+                "/fractional-finop/": {
+                    "lcp": 2142.9152000000004,
+                    "tbt": 54.5,
+                    "cls": 0,
+                    "score": 0.98
+                },
+                "/what-does-a-finop-do/": {
+                    "lcp": 2281.5836,
+                    "tbt": 80.99999999999977,
+                    "cls": 0,
+                    "score": 0.97
+                },
+                "/": {
+                    "lcp": 2302.7482,
+                    "tbt": 60,
+                    "cls": 0,
+                    "score": 0.97
+                }
+            }
         }
     }
 }

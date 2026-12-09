@@ -39,6 +39,12 @@
             "type": "Link"
         },
         {
+            "label": "AI and the FINOP",
+            "url": "/ai-regulatory-environment-broker-dealers/",
+            "style": "secondary",
+            "type": "Link"
+        },
+        {
             "label": "Privacy Policy",
             "url": "/privacy/",
             "style": "secondary",
