@@ -10,7 +10,12 @@
       "title": {
         "text": "How AI Fits Into the Regulatory Environment for Broker-Dealers",
         "color": "text-dark",
-        "type": "TitleBlock"
+        "type": "TitleBlock",
+        "styles": {
+          "self": {
+            "articleHeadingSize": "text-4xl sm:text-5xl lg:text-6xl"
+          }
+        }
       },
       "text": "AI is creating new possibilities for broker-dealer financial operations. It can help organize information, prepare summaries and surface questions for review.\n\nFor management, the practical question is how to use those capabilities while preserving supervision, reliable records and clear accountability.",
       "colors": "bg-light-fg-dark",
