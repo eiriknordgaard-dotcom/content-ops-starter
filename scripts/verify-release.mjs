@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 
 if (!process.env.npm_execpath) throw new Error('Run this through npm run verify:release');
-const env = { ...process.env, NEXT_PUBLIC_GA_MEASUREMENT_ID: 'G-TEST123456', NEXT_TELEMETRY_DISABLED: '1' };
+const env = { ...process.env, LOCAL_RELEASE_CHECK: '1', NEXT_PUBLIC_GA_MEASUREMENT_ID: 'G-TEST123456', NEXT_TELEMETRY_DISABLED: '1' };
 let failed = false;
 for (const script of ['check', 'build', 'test:e2e', 'audit:lighthouse', 'audit:performance-budget']) {
     const result = spawnSync(process.execPath, [process.env.npm_execpath, 'run', script], { env, stdio: 'inherit' });

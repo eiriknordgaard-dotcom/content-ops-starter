@@ -4,14 +4,17 @@ test('homepage exposes the primary conversion path and trust links', async ({ pa
     await page.goto('/');
 
     await expect(page).toHaveTitle(/FINOP Consultant/i);
-    await expect(page.getByRole('heading', { level: 1, name: /Outsourced FINOP Consultant/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /AI-assisted FINOP/i })).toBeVisible();
 
-    const scheduleLink = page.getByRole('link', { name: 'Schedule a 30-Minute Call', exact: true });
+    const scheduleLink = page.getByRole('link', { name: 'Schedule a consultation', exact: true });
     await expect(scheduleLink).toHaveAttribute('target', '_blank');
     await expect(scheduleLink).toHaveAttribute('rel', /noopener/);
 
+    await expect(page.locator('footer a[href="/privacy/"]')).toBeVisible();
+    await page.goto('/fractional-finop/');
     await expect(page.getByRole('link', { name: /LinkedIn/i }).last()).toBeVisible();
     await expect(page.getByRole('link', { name: /BrokerCheck/i }).last()).toBeVisible();
+    await page.goto('/');
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
         'content',
         'https://eiriknordgaard.com/images/finop-social-card-v2.png'
@@ -20,63 +23,52 @@ test('homepage exposes the primary conversion path and trust links', async ({ pa
     await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute('content', '630');
 });
 
-test('mobile navigation opens as a dropdown and closes after navigation', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+test('compact navigation retains contact and pricing, with both plans accessible', async ({ page }) => {
+    await page.setViewportSize({width:390,height:844});
     await page.goto('/');
-
-    const menuButton = page.getByRole('button', { name: 'Open Menu' });
-    await menuButton.click();
-    await expect(page.getByRole('button', { name: 'Close Menu' })).toBeVisible();
-
-    const mobileServicesLink = page.getByRole('link', { name: 'Services', exact: true }).last();
-    await mobileServicesLink.click();
-    await expect(page.locator('#services')).toBeInViewport();
-    await expect(page.getByRole('button', { name: 'Open Menu' })).toBeVisible();
+    await expect(page.locator('.menu')).toBeHidden();
+    await expect(page.locator('nav a[href="#contact"]')).toBeVisible();
+    await page.locator('.short-link').click();
+    await expect(page.locator('#packages')).toBeInViewport();
+    await page.locator('.plan-services summary').last().click();
+    await expect(page.locator('.plan-services').last().locator('li')).toHaveCount(9);
+    await expect(page.getByText('Annual independent audit preparation',{exact:true})).toBeVisible();
 });
 
-test('client illustrations animate as each illustration enters the mobile viewport', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-
-    for (let index = 0; index < 2; index += 1) {
-        await page.goto('/');
-
-        const illustration = page.locator('[data-client-illustration="true"]').nth(index);
-
-        await expect(illustration.locator('..')).toHaveClass(/client-illustration-pending/);
-        await expect(illustration).toHaveAttribute('data-animation-replay-count', '0');
-
-        await illustration.scrollIntoViewIfNeeded();
-        await expect(illustration).toHaveAttribute('data-animation-replay-count', '1');
-        await expect(illustration.locator('..')).not.toHaveClass(/client-illustration-pending/);
-        await expect(illustration).toHaveJSProperty('complete', true);
-        expect(await illustration.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-    }
+test('mobile stack and breakpoints preserve the selected layout', async ({ page }) => {
+    await page.setViewportSize({width:390,height:844});
+    await page.goto('/#operating-model');
+    await expect(page.locator('#operating-model')).toBeInViewport();
+    await expect(page.locator('#clients')).toBeHidden();
+    await page.setViewportSize({width:1440,height:900});
+    await expect(page.locator('#clients')).toBeVisible();
+    await expect(page.locator('nav a[href="#packages"]')).toBeVisible();
 });
 
 test('theme preference survives a page reload', async ({ page }) => {
     await page.goto('/');
 
-    const toggle = page.getByRole('button', { name: /Light\s*Dark/ });
+    const toggle = page.locator('nav .theme-switch');
     await toggle.click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
     await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
 test('contact form succeeds without leaving the page', async ({ page }) => {
     await page.route('**/api/contact-submit', async (route) => {
-        await route.fulfill({ status: 200, contentType: 'text/html', body: 'ok' });
+        await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
     });
     await page.goto('/#contact');
 
-    await page.getByLabel('Full name').fill('Automated Test');
-    await page.getByLabel('Work email').fill('qa@example.com');
+    await page.locator('#inquiry').getByLabel('Full name').fill('Automated Test');
+    await page.locator('#inquiry').getByLabel('Work email').fill('qa@example.com');
     await page.getByLabel('What do you need help with?').selectOption('Ongoing outsourced FINOP');
     await page.getByLabel('How can I help?').fill('Regression test submission');
-    await page.getByRole('button', { name: 'Send Confidential Message' }).click();
+    await page.getByRole('button', { name: 'Send a confidential message' }).click();
 
-    await expect(page.getByText('Thank you. Your message has been sent.')).toBeVisible();
+    await expect(page.getByText('Thank you. Your message was received. I’ll follow up personally.')).toBeVisible();
     await expect(page).toHaveURL(/#contact$/);
 });
 
@@ -88,4 +80,43 @@ test('editorial guide and custom 404 remain accessible', async ({ page }) => {
     await page.goto('/404/');
     await expect(page.getByRole('link', { name: 'Return home' })).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+});
+
+test('matched eligibility stays readable in landscape and requires backend acceptance', async ({page})=>{
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.setViewportSize({width:844,height:390});
+    let count = 0;
+    await page.route('**/api/contact-submit', async r=>{
+        const data = new URLSearchParams(r.request().postData() || '');
+        expect(data.get('form-name')).toBe('contact-form');
+        expect(data.get('message')).toContain('35 or fewer');
+        expect(data.get('service_interest')).toBe('Ongoing outsourced FINOP');
+        await r.fulfill({json:{ok:++count===2}});
+    });
+    await page.goto('/#packages');
+    await page.locator('.fit-open').click();
+    for(let n=0;n<5;n++) await page.locator('.step-choices button').first().click();
+    const form=page.locator('#fit-request');
+    await expect(form.locator('button')).toBeInViewport({ratio:1});
+    await expect(form.locator('.call-option a')).toBeInViewport({ratio:1});
+    await form.getByLabel('Full name').fill('Local Test');
+    await form.getByLabel('Work email').fill('check@example.invalid');
+    await form.locator('button').click();
+    await expect(form.getByRole('status')).toContainText('couldn’t confirm');
+    await expect(form.getByLabel('Full name')).toHaveValue('Local Test');
+    await form.locator('button').click();
+    await expect(page.locator('#fit-title')).toContainText('Thank you');
+    expect(count).toBe(2);
+});
+
+test('legacy links reach the new homepage from a guide', async ({page})=>{
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto('/fractional-finop/');
+    await page.locator('a[href="/#services"]:visible').first().click();
+    await expect(page.locator('#packages')).toBeInViewport();
+    await expect(page.locator('#inquiry')).toBeAttached();
+    await page.goto('/#why');
+    await expect(page.locator('#approach')).toBeInViewport();
+    await page.goto('/#about');
+    await expect(page.locator('#clients')).toBeInViewport();
 });

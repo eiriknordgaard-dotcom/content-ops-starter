@@ -59,28 +59,28 @@ for (const viewport of [{ name: 'desktop', width: 1440, height: 900 }, { name: '
             leadWindow.gtag = (...args: unknown[]) => leadWindow.__leadEvents?.push(args);
         });
         await page.goto('/#contact');
-        const submit = page.getByRole('button', { name: 'Send Confidential Message' });
+        const submit = page.getByRole('button', { name: 'Send a confidential message' });
 
         await test.step('Required fields stop an empty submission', async () => {
             await submit.click();
             expect(intercepted.contact).toHaveLength(0);
-            expect(await page.getByLabel('Full name').evaluate((input: HTMLInputElement) => input.validity.valid)).toBe(false);
+            expect(await page.locator('#inquiry').getByLabel('Full name').evaluate((input: HTMLInputElement) => input.validity.valid)).toBe(false);
         });
 
         await test.step('Invalid email stops a submission', async () => {
-            await page.getByLabel('Full name').fill('Local Lead Test');
-            await page.getByLabel('Work email').fill('not-an-email');
+            await page.locator('#inquiry').getByLabel('Full name').fill('Local Lead Test');
+            await page.locator('#inquiry').getByLabel('Work email').fill('not-an-email');
             await page.getByLabel('What do you need help with?').selectOption('Ongoing outsourced FINOP');
             await page.getByLabel('How can I help?').fill('This is a local-only verification.');
             await submit.click();
             expect(intercepted.contact).toHaveLength(0);
-            expect(await page.getByLabel('Work email').evaluate((input: HTMLInputElement) => input.validity.valid)).toBe(false);
+            expect(await page.locator('#inquiry').getByLabel('Work email').evaluate((input: HTMLInputElement) => input.validity.valid)).toBe(false);
         });
 
         await test.step('Valid form reaches the intercepted endpoint once', async () => {
-            await page.getByLabel('Work email').fill('local-only@example.com');
+            await page.locator('#inquiry').getByLabel('Work email').fill('local-only@example.com');
             await submit.click();
-            await expect(page.getByText('Thank you. Your message has been sent.')).toBeVisible();
+            await expect(page.getByText('Thank you. Your message was received. I’ll follow up personally.')).toBeVisible();
             expect(intercepted.contact).toHaveLength(1);
             const body = new URLSearchParams(intercepted.contact[0]);
             expect(body.get('form-name')).toBe('contact-form');

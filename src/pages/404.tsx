@@ -20,9 +20,9 @@ export default function NotFoundPage({ site }) {
                     <h1>That page is not available.</h1>
                     <p>The link may be outdated or the page may have moved. Continue to the main site or explore FINOP resources.</p>
                     <div className="not-found-actions">
-                        <NextLink href="/" className="not-found-primary">
+                        <a href="/" className="not-found-primary">
                             Return home
-                        </NextLink>
+                        </a>
                         <NextLink href="/fractional-finop/" className="not-found-secondary">
                             Explore FINOP services
                         </NextLink>
