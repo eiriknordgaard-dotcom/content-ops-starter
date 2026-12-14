@@ -5,7 +5,7 @@ export default function Link({ children, href, ...other }) {
     // Pass Any internal link to Next.js Link, for anything else, use <a> tag
     const internal = /^\/(?!\/)/.test(href);
     const externalHttp = /^https?:\/\//i.test(href);
-    if (internal) {
+    if (internal && !/^\/(?:[?#]|$)/.test(href)) {
         return (
             <NextLink href={href} {...other}>
                 {children}

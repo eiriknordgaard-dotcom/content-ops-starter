@@ -2,7 +2,7 @@ const budget = require('./performance-budget.json');
 module.exports = {
     ci: {
         collect: {
-            startServerCommand: 'node node_modules/serve/build/main.js out -l 4173 --no-clipboard 2>&1',
+            startServerCommand: 'node node_modules/serve/build/main.js out -l tcp://127.0.0.1:4173 --no-clipboard 2>&1',
             startServerReadyPattern: 'Accepting connections|Local:',
             url: [
                 'http://127.0.0.1:4173/',

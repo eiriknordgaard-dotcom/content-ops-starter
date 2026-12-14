@@ -2,7 +2,7 @@ const siteUrl = process.env.SITE_URL || 'https://eiriknordgaard.com';
 const isPreview = process.env.DEPLOY_CONTEXT === 'deploy-preview';
 
 const checks = [
-    { path: '/', status: 200, contains: ['<div id="__next">', 'Outsourced FINOP Consultant'] },
+    { path: '/', status: 200, contains: ['id="operating-model"', 'AI-assisted FINOP', 'id="inquiry"'] },
     {
         path: '/sitemap.xml',
         status: 200,
@@ -46,7 +46,7 @@ for (const check of checks) {
             if (!isPreview && (hasMetaNoIndex || hasHeaderNoIndex)) failures.push(`${check.path}: unexpected noindex directive`);
             if (isPreview && !hasMetaNoIndex && !hasHeaderNoIndex) failures.push(`${check.path}: preview should be excluded from indexing`);
             if (check.path === '/') {
-                const appScript = body.match(/src="([^" ]*\/_app-[^" ]+\.js)"/);
+                const appScript = body.match(/src="(\/finop\/homepage\.js)"/);
                 if (!appScript) failures.push('Homepage: analytics app bundle was not found');
                 else {
                     const bundle = await fetch(new URL(appScript[1], siteUrl), { signal: AbortSignal.timeout(10_000) });

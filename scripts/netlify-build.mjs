@@ -38,3 +38,4 @@ if (existsSync(exported404)) {
 }
 
 await import('./bundle-functions.mjs');
+await import('./homepage.mjs');

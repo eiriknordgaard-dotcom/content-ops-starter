@@ -121,23 +121,23 @@ test('organic attribution survives subsequent direct navigation', async ({ page 
         await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
     });
     await page.goto('/#contact', { referer: 'https://www.google.com/' });
-    await page.getByLabel('Full name').fill('Organic Attribution Test');
-    await page.getByLabel('Work email').fill('organic-test@example.com');
+    await page.locator('#inquiry').getByLabel('Full name').fill('Organic Attribution Test');
+    await page.locator('#inquiry').getByLabel('Work email').fill('organic-test@example.com');
     await page.getByLabel('What do you need help with?').selectOption('Ongoing outsourced FINOP');
     await page.getByLabel('How can I help?').fill('Local-only attribution verification');
-    await page.getByRole('button', { name: 'Send Confidential Message' }).click();
-    await expect(page.getByText('Thank you. Your message has been sent.')).toBeVisible();
+    await page.getByRole('button', { name: 'Send a confidential message' }).click();
+    await expect(page.getByText('Thank you. Your message was received. I’ll follow up personally.')).toBeVisible();
     const parameters = new URLSearchParams(submittedBody);
     expect(parameters.get('ga-source')).toBe('google.com');
     expect(parameters.get('ga-medium')).toBe('organic');
     await page.goto('/how-to-prepare-broker-dealer-focus-report/');
     await page.goto('/#contact');
-    await page.getByLabel('Full name').fill('Returning Organic Test');
-    await page.getByLabel('Work email').fill('organic-test@example.com');
+    await page.locator('#inquiry').getByLabel('Full name').fill('Returning Organic Test');
+    await page.locator('#inquiry').getByLabel('Work email').fill('organic-test@example.com');
     await page.getByLabel('What do you need help with?').selectOption('Ongoing outsourced FINOP');
     await page.getByLabel('How can I help?').fill('Verify original acquisition is retained');
-    await page.getByRole('button', { name: 'Send Confidential Message' }).click();
-    await expect(page.getByText('Thank you. Your message has been sent.')).toBeVisible();
+    await page.getByRole('button', { name: 'Send a confidential message' }).click();
+    await expect(page.getByText('Thank you. Your message was received. I’ll follow up personally.')).toBeVisible();
     const retained = new URLSearchParams(submittedBody);
     expect(retained.get('ga-source')).toBe('google.com');
     expect(retained.get('ga-medium')).toBe('organic');
@@ -152,12 +152,12 @@ test('failed contact submissions do not report a successful conversion', async (
     });
     await page.route('**/api/contact-submit', (route) => route.fulfill({ status: 502, body: '{"ok":false}' }));
     await page.goto('/#contact');
-    await page.getByLabel('Full name').fill('Failed Submission Test');
-    await page.getByLabel('Work email').fill('failure-test@example.com');
+    await page.locator('#inquiry').getByLabel('Full name').fill('Failed Submission Test');
+    await page.locator('#inquiry').getByLabel('Work email').fill('failure-test@example.com');
     await page.getByLabel('What do you need help with?').selectOption('Other or not sure');
     await page.getByLabel('How can I help?').fill('Local-only failure verification');
-    await page.getByRole('button', { name: 'Send Confidential Message' }).click();
-    await expect(page.getByText('Something went wrong. Please email me directly or try again.')).toBeVisible();
+    await page.getByRole('button', { name: 'Send a confidential message' }).click();
+    await expect(page.getByText('We couldn’t confirm receipt. Your entries are still here. Please check your connection and try again.')).toBeVisible();
     const events = await page.evaluate(() => (window as typeof window & { __analyticsTestEvents?: unknown[][] }).__analyticsTestEvents || []);
     expect(events.some((event) => ['contact_form_submit', 'generate_lead'].includes(String(event[1])))).toBe(false);
     expect(events).toContainEqual(['event', 'contact_form_error', { form_name: 'contact-form', error_type: 'submission_failed' }]);
@@ -187,18 +187,18 @@ test('successful contact form submission uses the server-side conversion endpoin
     let submittedBody = '';
     await page.route('**/api/contact-submit', async (route) => {
         submittedBody = route.request().postData() || '';
-        await route.fulfill({ status: 200, contentType: 'text/html', body: 'ok' });
+        await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
     });
     await page.goto('/?utm_source=linkedin&utm_medium=social&utm_campaign=finop_advice#contact');
 
-    await page.getByLabel('Full name').fill('Analytics Test');
-    await page.getByLabel('Work email').fill('analytics-test@example.com');
-    await page.getByLabel('Firm name (optional)').fill('Example Broker-Dealer');
+    await page.locator('#inquiry').getByLabel('Full name').fill('Analytics Test');
+    await page.locator('#inquiry').getByLabel('Work email').fill('analytics-test@example.com');
+    await page.locator('#inquiry').getByLabel('Firm name (optional)').fill('Example Broker-Dealer');
     await page.getByLabel('What do you need help with?').selectOption('FOCUS reporting or net capital');
     await page.getByLabel('How can I help?').fill('Verify the qualified lead event');
-    await page.getByRole('button', { name: 'Send Confidential Message' }).click();
+    await page.getByRole('button', { name: 'Send a confidential message' }).click();
 
-    await expect(page.getByText('Thank you. Your message has been sent.')).toBeVisible();
+    await expect(page.getByText('Thank you. Your message was received. I’ll follow up personally.')).toBeVisible();
     const events = await page.evaluate(() => {
         const analyticsWindow = window as typeof window & { __analyticsTestEvents?: unknown[][] };
         return analyticsWindow.__analyticsTestEvents || [];

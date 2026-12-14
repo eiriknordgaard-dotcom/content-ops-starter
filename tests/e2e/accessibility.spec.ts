@@ -25,6 +25,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 for (const theme of ['light', 'dark'] as const) {
     test.describe(`${theme} theme`, () => {
         test.beforeEach(async ({ page }) => {
+            await page.addInitScript(value => localStorage.setItem('finop-theme', value),theme);
             await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
         });
 
@@ -45,7 +46,7 @@ for (const theme of ['light', 'dark'] as const) {
         test('primary action retains accessible contrast when hovered and focused', async ({ page }) => {
             await page.goto('/');
             await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-            const action = page.locator('.hero-actions .sb-component-button-primary').first();
+            const action = page.locator('.plan-action').first();
             await action.hover();
             await scan(page);
             await action.focus();

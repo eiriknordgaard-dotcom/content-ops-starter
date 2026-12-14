@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>FINOP | Private mobile preview</title>
+<style>
+body{margin:0;display:grid;place-items:center;min-height:100dvh;background:#10151b}
+iframe{display:block;border:0;width:min(390px,100vw);height:min(844px,100dvh);box-shadow:0 0 0 1px #334155,0 16px 64px #0008}
+</style>
+<iframe title="FINOP mobile preview" src="./?rev=profile"></iframe>
+<script>
+const frame=document.querySelector('iframe');
+frame.addEventListener('load',()=>{
+const doc=frame.contentDocument, q=s=>doc.querySelector(s);
+const style=doc.createElement('style');
+style.textContent=`
+.short-link {display:inline-flex;align-items:center;min-height:44px;font:600 16px system-ui;color:var(--blue);margin-top:6px}
+#packages .offer-intro {margin-bottom:20px}
+#packages .offer-body>p {font-size:17px;color:var(--ink);margin-bottom:12px}
+#packages .rate small {margin-bottom:10px}
+#packages .fit-info summary {font-size:15px}
+#packages .offers {row-gap:20px}
+#packages .offer+.offer {padding-top:20px}
+#packages,#approach,#contact,#operating-model {padding-block:30px}
+#approach .original-photo-wrap {width:152px;height:152px;margin:auto;border-radius:50%}
+#approach .original-photo-wrap img {height:100%;object-position:center 18%}
+#approach .original-approach-layout {gap:18px}
+#contact>div>p {margin-bottom:12px}
+@media (max-height:790px) {
+    #packages {padding-top:16px}
+    #packages .offer-intro {margin-bottom:12px}
+    #packages .rate {margin-top:10px}
+    #packages .offers {row-gap:12px}
+    #packages .offer+.offer {padding-top:12px}
+    #packages .offer-body>p {margin-bottom:6px}
+}
+@media (max-height:720px) {
+    #packages .plan-services {margin-bottom:5px}
+    #packages .rate small {margin-block:4px 6px}
+    #packages .offer-intro h2 {margin-top:8px}
+}
+`;
+const pricing = q('.packages');
+const pricingLink = q('.navlinks a[href="#packages"]');
+const contact = q('#contact>div>p');
+const originalContact = [...contact.childNodes];
+const shortcut = doc.createElement('a');
+shortcut.className = 'short-link';
+shortcut.href = '#packages';
+shortcut.textContent = 'See plans and pricing ↓';
+const mobile = doc.defaultView.matchMedia('(max-width:740px)');
+function syncLayout() {
+    if (mobile.matches) {
+        doc.head.append(style);
+        q('.hero-benefit').after(shortcut);
+        q('#operating-model').after(pricing);
+        q('.navlinks a[href="#operating-model"]').after(pricingLink);
+        contact.textContent = 'Tell me about your firm. I’ll follow up personally.';
+    } else if (style.isConnected) {
+        style.remove();
+        shortcut.remove();
+        q('#approach').after(pricing);
+        q('.navlinks a[href="#approach"]').after(pricingLink);
+        contact.replaceChildren(...originalContact);
+    }
+}
+syncLayout();
+const view = doc.defaultView;
+const sections = [...doc.querySelectorAll('main > section')];
+let narrow = mobile.matches;
+let anchor;
+let restoring = false;
+function rememberSection() {
+    if (restoring || narrow !== mobile.matches || doc.querySelector('dialog[open]')) return;
+    const line = view.innerHeight * .25;
+    const section = sections.find(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.top <= line && rect.bottom >= line;
+    });
+    if (section) anchor = {section, offset:section.getBoundingClientRect().top};
+}
+rememberSection();
+view.addEventListener('scroll', rememberSection, {passive:true});
+mobile.addEventListener('change', () => {
+    // Save the reader's section across the mobile/desktop reorder, even under a dialog.
+    const previous = anchor;
+    narrow = mobile.matches;
+    syncLayout();
+    if (!previous) return;
+    const section = previous.section.offsetHeight ? previous.section : pricing;
+    const offset = previous.offset > -80 ? 0 : Math.max(previous.offset, view.innerHeight / 2 - section.offsetHeight);
+    restoring = true;
+    const restore = () => view.scrollBy({top:section.getBoundingClientRect().top - offset, behavior:'instant'});
+    restore();
+    // WebKit may apply its own scroll adjustment after the first resize layout.
+    view.requestAnimationFrame(() => view.requestAnimationFrame(() => {
+        restore();
+        restoring = false;
+        rememberSection();
+    }));
+});
+if (['#approach', '#details'].includes(location.hash)) {
+    doc.fonts.ready.then(()=>q('#approach').scrollIntoView({block:'start',behavior:'instant'}));
+}
+});
+</script>
+</html>
