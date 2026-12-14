@@ -5,6 +5,11 @@ import { trackEvent } from '../src/utils/analytics';
 
 createRoot(document.getElementById('booking-root')).render(<Analytics />);
 window.prepareInquiry = async data => {
+    // Netlify's registered notification fields do not include service_interest.
+    const interest = data.get('service_interest');
+    if (interest && data.has('message')) {
+        data.set('message', `Service requested: ${interest}\n\n${data.get('message')}`);
+    }
     const a = await getAnalyticsAttribution();
     for (const [field,value] of Object.entries({
         'ga-client-id':a.clientId, 'ga-session-id':a.sessionId, 'ga-traffic-type':a.trafficType,

@@ -58,6 +58,8 @@ test('theme preference survives a page reload', async ({ page }) => {
 
 test('contact form succeeds without leaving the page', async ({ page }) => {
     await page.route('**/api/contact-submit', async (route) => {
+        const fields = new URLSearchParams(route.request().postData() || '');
+        expect(fields.get('message')).toBe('Service requested: Ongoing outsourced FINOP\n\nRegression test submission');
         await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
     });
     await page.goto('/#contact');
