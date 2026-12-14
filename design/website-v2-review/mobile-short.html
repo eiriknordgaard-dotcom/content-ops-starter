@@ -69,37 +69,63 @@ syncLayout();
 const view = doc.defaultView;
 const sections = [...doc.querySelectorAll('main > section')];
 let narrow = mobile.matches;
-let anchor;
+let width = view.innerWidth;
+let anchor, frame, settle;
 let restoring = false;
 function rememberSection() {
-    if (restoring || narrow !== mobile.matches || doc.querySelector('dialog[open]')) return;
+    // A browser can adjust scroll before dispatching resize. Ignore that adjustment.
+    if (restoring || width !== view.innerWidth || narrow !== mobile.matches || doc.querySelector('dialog[open]')) return;
     const line = view.innerHeight * .25;
-    const section = sections.find(el => {
-        const rect = el.getBoundingClientRect();
-        return rect.top <= line && rect.bottom >= line;
-    });
-    if (section) anchor = {section, offset:section.getBoundingClientRect().top};
+    let nearest = Infinity;
+    for (const section of sections) {
+        const rect = section.getBoundingClientRect();
+        if (!rect.height) continue;
+        const distance = Math.max(0, rect.top - line, line - rect.bottom);
+        if (distance >= nearest) continue;
+        nearest = distance;
+        anchor = {section, top:rect.top, progress:(line - rect.top) / rect.height};
+    }
+}
+function restore() {
+    if (!restoring || !anchor) return;
+    // Firms is desktop-only. Pricing is the next mobile section after Model.
+    const section = anchor.section.offsetHeight ? anchor.section : pricing;
+    const rect = section.getBoundingClientRect();
+    const top = section !== anchor.section ? 0 : anchor.top >= -80 ? anchor.top :
+        view.innerHeight * .25 - anchor.progress * rect.height;
+    view.scrollBy({top:rect.top - top, behavior:'instant'});
+}
+function finishResize() {
+    view.clearTimeout(settle);
+    view.cancelAnimationFrame(frame);
+    restoring = false;
+    rememberSection();
+}
+function resizeLayout() {
+    // Ignore browser chrome and keyboard height changes outside a fold.
+    if (width === view.innerWidth && narrow === mobile.matches && !restoring) return;
+    width = view.innerWidth;
+    restoring = true;
+    if (narrow !== mobile.matches) {
+        narrow = mobile.matches;
+        syncLayout();
+    }
+    restore();
+    view.cancelAnimationFrame(frame);
+    frame = view.requestAnimationFrame(restore);
+    view.clearTimeout(settle);
+    settle = view.setTimeout(() => {
+        restore();
+        finishResize();
+    }, 240);
 }
 rememberSection();
 view.addEventListener('scroll', rememberSection, {passive:true});
-mobile.addEventListener('change', () => {
-    // Save the reader's section across the mobile/desktop reorder, even under a dialog.
-    const previous = anchor;
-    narrow = mobile.matches;
-    syncLayout();
-    if (!previous) return;
-    const section = previous.section.offsetHeight ? previous.section : pricing;
-    const offset = previous.offset > -80 ? 0 : Math.max(previous.offset, view.innerHeight / 2 - section.offsetHeight);
-    restoring = true;
-    const restore = () => view.scrollBy({top:section.getBoundingClientRect().top - offset, behavior:'instant'});
-    restore();
-    // WebKit may apply its own scroll adjustment after the first resize layout.
-    view.requestAnimationFrame(() => view.requestAnimationFrame(() => {
-        restore();
-        restoring = false;
-        rememberSection();
-    }));
-});
+view.addEventListener('resize', resizeLayout);
+mobile.addEventListener('change', resizeLayout);
+for (const type of ['wheel','touchstart','pointerdown','keydown']) {
+    view.addEventListener(type, () => { if (restoring) finishResize(); }, {passive:true});
+}
 if (['#approach', '#details'].includes(location.hash)) {
     doc.fonts.ready.then(()=>q('#approach').scrollIntoView({block:'start',behavior:'instant'}));
 }

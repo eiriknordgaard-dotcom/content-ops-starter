@@ -122,3 +122,24 @@ test('legacy links reach the new homepage from a guide', async ({page})=>{
     await page.goto('/#about');
     await expect(page.locator('#clients')).toBeInViewport();
 });
+
+test('folding and unfolding through intermediate widths preserves the reading position', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    for (const selector of ['#operating-model', '#packages', '#approach', '#contact']) {
+        const section = page.locator(selector);
+        await section.evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        for (const widths of [[520, 690, 750, 800, 900], [800, 735, 600, 390]]) {
+            for (const width of widths) {
+                await page.setViewportSize({ width, height: width === 390 ? 844 : 810 });
+                await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+            }
+            // Wait past the browser's post-resize scroll adjustment.
+            await page.waitForTimeout(350);
+            expect(Math.abs(await section.evaluate(el => el.getBoundingClientRect().top))).toBeLessThan(8);
+        }
+    }
+});
