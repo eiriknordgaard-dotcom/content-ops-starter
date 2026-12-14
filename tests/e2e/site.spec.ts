@@ -143,3 +143,34 @@ test('folding and unfolding through intermediate widths preserves the reading po
         }
     }
 });
+
+test('pricing stays in view without starting other reveals during a fold', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.evaluate(async () => {
+        await document.fonts.ready;
+        document.querySelector('#packages')!.scrollIntoView({ behavior: 'instant' });
+    });
+    await page.waitForTimeout(350);
+    await page.evaluate(() => {
+        const target = document.querySelector('#packages')!;
+        const sample = () => {
+            if (Math.abs(target.getBoundingClientRect().top) > 12) target.setAttribute('data-test-jump', 'true');
+            requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+        document.addEventListener('animationstart', event => {
+            if (['firm-rise', 'type-heading', 'firm-focus'].includes(event.animationName)) {
+                target.setAttribute('data-test-unrelated', event.animationName);
+            }
+        });
+    });
+    for (const width of [735, 850, 720, 900, 600, 390]) {
+        await page.setViewportSize({ width, height: 810 });
+        await page.waitForTimeout(75);
+    }
+    await page.waitForTimeout(350);
+    expect(await page.locator('#packages').getAttribute('data-test-jump')).toBeNull();
+    expect(await page.locator('#packages').getAttribute('data-test-unrelated')).toBeNull();
+});

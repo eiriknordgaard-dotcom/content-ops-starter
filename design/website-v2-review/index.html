@@ -4380,12 +4380,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             composition.dataset.build = 'down';
             const stackResize = new ResizeObserver(stackPositions);
             notes.forEach(note => stackResize.observe(note));
+            const reflowing = () => document.documentElement.hasAttribute('data-reflow');
             const contactSection = document.getElementById('contact');
             if ('IntersectionObserver' in window) {
                 // Stacked plans enter independently. Wait for the button to be visible, too.
+                const deferredPlans = new Set();
                 const planObserver = new IntersectionObserver(entries => {
                     for (const {target, isIntersecting} of entries) {
                         if (!isIntersecting) continue;
+                        if (reflowing()) {
+                            deferredPlans.add(target);
+                            planObserver.unobserve(target);
+                            continue;
+                        }
                         if (target.matches('ul')) {
                             target.classList.replace('checks-waiting','checks-running');
                             const button = target.closest('.offer-body').querySelector('.plan-action');
@@ -4402,11 +4409,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                     planObserver.observe(list);
                 });
                 const contactObserver = new IntersectionObserver(([entry]) => {
+                    if (reflowing()) return;
                     if (entry.intersectionRatio >= 0.22) contactSection.classList.add('contact-motion-active');
                     else if (entry.intersectionRatio < 0.06) contactSection.classList.remove('contact-motion-active');
                 }, {threshold: [0, 0.06, 0.22]});
                 contactSection.classList.add('contact-motion-ready');
                 contactObserver.observe(contactSection);
+                window.addEventListener('layoutsettled', () => {
+                    for (const target of deferredPlans) planObserver.observe(target);
+                    deferredPlans.clear();
+                    contactObserver.unobserve(contactSection);
+                    contactObserver.observe(contactSection);
+                });
             }
             const compactPricing = matchMedia('(max-width:740px)');
             for (const list of document.querySelectorAll('.offer-body > ul')) {
@@ -4779,8 +4793,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 return Math.abs(rect.top + rect.height/2 - innerHeight/2) <= tolerance;
             }
             function checkPositions() {
+                if (reflowing()) return;
                 for(const art of pendingArt) {
                     const bounds=(art.closest('.audience-scenario') || art).getBoundingClientRect();
+                    if (!bounds.height || bounds.bottom <= 0 || bounds.top >= innerHeight) continue;
                     if (art === model) {
                         // Hold the foundation until it clears the viewport edge.
                         const base = plates[0].getBoundingClientRect();
@@ -4795,6 +4811,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 if(begin) started=true;
                 if(begin || visible!==onScreen) {visible=onScreen;sync()}
             }
+            window.addEventListener('layoutsettled',checkPositions);
             window.addEventListener('scroll',checkPositions,{passive:true});
             window.addEventListener('resize',checkPositions);
             window.addEventListener("load",checkPositions);

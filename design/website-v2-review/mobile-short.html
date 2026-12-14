@@ -99,13 +99,16 @@ function finishResize() {
     view.clearTimeout(settle);
     view.cancelAnimationFrame(frame);
     restoring = false;
+    delete doc.documentElement.dataset.reflow;
     rememberSection();
+    view.dispatchEvent(new view.Event('layoutsettled'));
 }
 function resizeLayout() {
     // Ignore browser chrome and keyboard height changes outside a fold.
     if (width === view.innerWidth && narrow === mobile.matches && !restoring) return;
     width = view.innerWidth;
     restoring = true;
+    doc.documentElement.dataset.reflow = '';
     if (narrow !== mobile.matches) {
         narrow = mobile.matches;
         syncLayout();
@@ -121,7 +124,16 @@ function resizeLayout() {
 }
 rememberSection();
 view.addEventListener('scroll', rememberSection, {passive:true});
-view.addEventListener('resize', resizeLayout);
+view.addEventListener('resize', resizeLayout, {capture:true});
+// WebKit may notify the visual viewport a frame before window.resize.
+view.visualViewport?.addEventListener('resize', resizeLayout);
+// Correct shifts from rewrapping text or resized artwork after the resize event,
+// before the browser paints. Scrolling does not change these border boxes.
+const reflowObserver = new view.ResizeObserver(() => {
+    if (width !== view.innerWidth || narrow !== mobile.matches) resizeLayout();
+    else if (restoring) restore();
+});
+for (const section of sections) reflowObserver.observe(section);
 mobile.addEventListener('change', resizeLayout);
 for (const type of ['wheel','touchstart','pointerdown','keydown']) {
     view.addEventListener(type, () => { if (restoring) finishResize(); }, {passive:true});
