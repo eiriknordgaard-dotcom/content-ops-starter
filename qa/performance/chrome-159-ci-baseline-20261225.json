@@ -1,0 +1,133 @@
+{
+  "sourceCommit": "a688748a8475f6781cf9257bb27f5327680fa79f",
+  "workflowRunId": 51826189101,
+  "baseline": {
+    "environment": "GitHub Actions ubuntu-latest, system Chrome with its installed sandbox",
+    "sourceCommit": "a688748a8475f6781cf9257bb27f5327680fa79f",
+    "measuredAt": "2026-12-25T18:06:22.940Z",
+    "workflowRunId": 51826189101,
+    "profile": {
+      "formFactor": "mobile",
+      "throttlingMethod": "simulate",
+      "cpuSlowdownMultiplier": 4,
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "viewportWidth": 412,
+      "viewportHeight": 823,
+      "deviceScaleFactor": 1.75,
+      "lighthouseVersion": "12.6.1",
+      "chromeMajor": 159
+    },
+    "pages": {
+      "/": {
+        "lcp": 1506.214,
+        "tbt": 0,
+        "cls": 0.02098476845522591,
+        "score": 1
+      },
+      "/what-does-a-finop-do/": {
+        "lcp": 2268.4314,
+        "tbt": 31,
+        "cls": 0,
+        "score": 0.98
+      },
+      "/fractional-finop/": {
+        "lcp": 2351.1849999999995,
+        "tbt": 18,
+        "cls": 0,
+        "score": 0.97
+      }
+    },
+    "reason": "CI runner tooling changed to Chrome 159. Nine isolated measurements on the already approved source; prior browser profiles and all absolute/regression/freshness limits retained."
+  },
+  "rawReportIdentities": {
+    "/": [
+      {
+        "lcp": 1506.214,
+        "tbt": 0,
+        "cls": 0.022622509631886886,
+        "score": 1,
+        "time": "2026-12-25T18:05:04.755Z",
+        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "sha256": "367df8c75c55dc551026e6ddedaffde3d879ee0bccad6871e06f39e00f2450cc"
+      },
+      {
+        "lcp": 2082.43655,
+        "tbt": 592.5000000000002,
+        "cls": 0.02098476845522591,
+        "score": 0.82,
+        "time": "2026-12-25T18:04:51.291Z",
+        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "sha256": "c73d8fd3f18b0fbe5c4e88e9efa1ae58e74f64c01a60ede4a3948e569a2da222"
+      },
+      {
+        "lcp": 1506.0604000000003,
+        "tbt": 0,
+        "cls": 0.02098476845522591,
+        "score": 1,
+        "time": "2026-12-25T18:05:16.117Z",
+        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "sha256": "7406223244ed369ef00a9ead1ec55cef9d29ba3bfb29b3519673ff9f88105f9a"
+      }
+    ],
+    "/what-does-a-finop-do/": [
+      {
+        "lcp": 2151.1443,
+        "tbt": 17,
+        "cls": 0,
+        "score": 0.98,
+        "time": "2026-12-25T18:06:22.940Z",
+        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "sha256": "929a47892fdaebb2e534739d3032175863fe7911764472e5228abf4fc741b04f"
+      },
+      {
+        "lcp": 2268.4314,
+        "tbt": 31,
+        "cls": 0,
+        "score": 0.98,
+        "time": "2026-12-25T18:06:12.247Z",
+        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "sha256": "ed39491924e5538640778f19c8221702219d96bf9b3c5b46e8038bb10b52e7db"
+      },
+      {
+        "lcp": 2275.6792,
+        "tbt": 1630.9999999999998,
+        "cls": 0,
+        "score": 0.71,
+        "time": "2026-12-25T18:06:01.133Z",
+        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "sha256": "a24f022b9de94e61d6f8b252ebae2713b9e7f8a864244140316e2fd988d64915"
+      }
+    ],
+    "/fractional-finop/": [
+      {
+        "lcp": 2351.1849999999995,
+        "tbt": 18,
+        "cls": 0,
+        "score": 0.97,
+        "time": "2026-12-25T18:05:49.933Z",
+        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "sha256": "34d75d42774281c6e1612cf66ced9a46da358a8d4a18d6cbe2c3107365c203df"
+      },
+      {
+        "lcp": 2460.791,
+        "tbt": 14.5,
+        "cls": 0,
+        "score": 0.97,
+        "time": "2026-12-25T18:05:27.411Z",
+        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "sha256": "0b8c20c729a7832fe9a6e49dff6a511e7c70e49ac6e7fdb6e91c7cc5a3d891b3"
+      },
+      {
+        "lcp": 2350.1990000000005,
+        "tbt": 18,
+        "cls": 0,
+        "score": 0.97,
+        "time": "2026-12-25T18:05:38.662Z",
+        "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "sha256": "189427d70c74d7ef0f7d8fdda4a7d91e0786db20b26bf3f8c8e5f9abe61b5d73"
+      }
+    ]
+  },
+  "review": "All nine reports are independent, same profile, complete and fresh. Three-run medians satisfy unchanged absolute limits. Cold first-run TBT outliers retained; no result removed. Homepage LCP variance retained and will be checked in complete candidate verification. Raw reports remain protected operational evidence outside Git."
+}

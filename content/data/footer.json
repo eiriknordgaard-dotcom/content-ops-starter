@@ -51,6 +51,12 @@
       "type": "Link"
     },
     {
+      "label": "AI and FINOP Service Costs",
+      "url": "/can-ai-make-finop-services-more-affordable/",
+      "style": "secondary",
+      "type": "Link"
+    },
+    {
       "label": "Privacy Policy",
       "url": "/privacy/",
       "style": "secondary",
