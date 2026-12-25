@@ -39,6 +39,13 @@ if (!selected) {
         if(/^lhr-.*\.(json|html)$/.test(file))copyFileSync(path.join(destination,'.lighthouseci',file),path.join('.lighthouseci',file));
     }
     writeFileSync('.lighthouseci/calibration-provenance.json',JSON.stringify({sourceCommit,observed,executable,measuredAt:new Date().toISOString(),purpose:'Tooling profile calibration only; release remains blocked'},null,2));
+    // The existing artifact action excludes hidden directories. Preserve the
+    // same raw reports under its existing non-hidden test-results path too.
+    mkdirSync('test-results/calibration',{recursive:true});
+    for(const file of readdirSync(path.join(destination,'.lighthouseci'))){
+        if(/^lhr-.*\.(json|html)$/.test(file))copyFileSync(path.join(destination,'.lighthouseci',file),path.join('test-results/calibration',file));
+    }
+    copyFileSync('.lighthouseci/calibration-provenance.json','test-results/calibration/provenance.json');
     throw new Error(`Calibration evidence collected for unreviewed CI Chrome ${observed.join(', ')}. Review the three-run baseline before release.`);
 }
 await appendFile(process.env.GITHUB_ENV, `CHROME_PATH=${selected.executable}\n`);
