@@ -193,6 +193,45 @@
                     "score": 0.97
                 }
             }
+        },
+        "159": {
+            "environment": "GitHub Actions ubuntu-latest, system Chrome with its installed sandbox",
+            "sourceCommit": "a688748a8475f6781cf9257bb27f5327680fa79f",
+            "measuredAt": "2026-12-25T18:06:22.940Z",
+            "workflowRunId": 51826189101,
+            "profile": {
+                "formFactor": "mobile",
+                "throttlingMethod": "simulate",
+                "cpuSlowdownMultiplier": 4,
+                "rttMs": 150,
+                "throughputKbps": 1638.4,
+                "viewportWidth": 412,
+                "viewportHeight": 823,
+                "deviceScaleFactor": 1.75,
+                "lighthouseVersion": "12.6.1",
+                "chromeMajor": 159
+            },
+            "pages": {
+                "/": {
+                    "lcp": 1506.214,
+                    "tbt": 0,
+                    "cls": 0.02098476845522591,
+                    "score": 1
+                },
+                "/what-does-a-finop-do/": {
+                    "lcp": 2268.4314,
+                    "tbt": 31,
+                    "cls": 0,
+                    "score": 0.98
+                },
+                "/fractional-finop/": {
+                    "lcp": 2351.1849999999995,
+                    "tbt": 18,
+                    "cls": 0,
+                    "score": 0.97
+                }
+            },
+            "reason": "CI runner tooling changed to Chrome 159. Nine isolated measurements on the already approved source; prior browser profiles and all absolute/regression/freshness limits retained."
         }
     }
 }
